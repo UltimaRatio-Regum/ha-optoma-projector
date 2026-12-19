@@ -125,7 +125,7 @@ def render(data: dict) -> str:
     proto = data.get("protocol", {})
     w("| | |")
     w("|---|---|")
-    for key in ("transport", "write", "read", "id", "unsolicited"):
+    for key in ("transport", "sessions", "write", "read", "id", "unsolicited"):
         if key in proto:
             w(f"| {key.capitalize()} | {esc(proto[key])} |")
     w("")

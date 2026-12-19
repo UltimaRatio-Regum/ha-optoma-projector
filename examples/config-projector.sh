@@ -129,8 +129,9 @@ pj_connect() {
     fi
     exec 3<>"/dev/tcp/$HOST/$PORT" || die 3 "cannot connect to $HOST:$PORT"
     CONNECTED=1
-    # The control port stays silent until it receives a first line; send an
-    # empty one and swallow the "F" it answers with.
+    # On connect the port sends an "Optoma_PJ> " prompt with no newline, which
+    # `read` can't see on its own. Send an empty line: the projector answers
+    # "Optoma_PJ> F", which flushes the prompt through; swallow that F.
     printf '\r' >&3
     pj_read 2 >/dev/null || true
 }

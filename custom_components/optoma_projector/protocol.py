@@ -232,7 +232,7 @@ class OptomaClient:
     async def _swallow_banner(
         self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter
     ) -> None:
-        """Wait for the first prompt; older firmware stays silent until a CR."""
+        """Wait for the connect prompt; if none arrives, nudge with a CR (answered F)."""
         try:
             await asyncio.wait_for(reader.readuntil(PROMPT), BANNER_TIMEOUT)
         except TimeoutError:

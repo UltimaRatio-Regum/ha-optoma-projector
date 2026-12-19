@@ -13,7 +13,8 @@
 
 | | |
 |---|---|
-| Transport | telnet port 23; port is silent until it receives a first line (answered with F) |
+| Transport | telnet port 23; on connect the projector sends an 'Optoma_PJ&gt; ' prompt (no newline), and repeats it after every reply. Replies end in \r\n; an F may carry NUL padding. An empty line is answered with F. |
+| Sessions | one telnet session at a time: a second connection is accepted but gets no prompt, and its commands are answered on the first connection |
 | Write | ~&lt;id&gt;&lt;cmd&gt; &lt;param&gt;\r  -&gt;  P \| F |
 | Read | ~&lt;id&gt;&lt;cmd&gt; &lt;param&gt;\r  -&gt;  OK&lt;value&gt; \| F  (MAC reply is prefixed with '*') |
 | Id | 00 addresses all projectors; 01-99 a specific one |

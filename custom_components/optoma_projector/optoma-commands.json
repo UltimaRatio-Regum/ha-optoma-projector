@@ -6,7 +6,8 @@
     "Where the docs disagree the UHD42/ZU510T value wins and the conflict is noted in description."
   ],
   "protocol": {
-    "transport": "telnet port 23; port is silent until it receives a first line (answered with F)",
+    "transport": "telnet port 23; on connect the projector sends an 'Optoma_PJ> ' prompt (no newline), and repeats it after every reply. Replies end in \\r\\n; an F may carry NUL padding. An empty line is answered with F.",
+    "sessions": "one telnet session at a time: a second connection is accepted but gets no prompt, and its commands are answered on the first connection",
     "write": "~<id><cmd> <param>\\r  ->  P | F",
     "read": "~<id><cmd> <param>\\r  ->  OK<value> | F  (MAC reply is prefixed with '*')",
     "id": "00 addresses all projectors; 01-99 a specific one",
