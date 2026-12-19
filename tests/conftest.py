@@ -1,6 +1,6 @@
 """Fixtures: a fake Optoma projector behind OptomaClient.run."""
 
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
@@ -11,6 +11,16 @@ from custom_components.optoma_projector.protocol import OptomaCommandError, Requ
 def auto_enable_custom_integrations(enable_custom_integrations):
     """Let HA load custom_components/."""
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_amx_socket():
+    """Tests must not open sockets; keep the background AMX listener closed."""
+    with patch(
+        "custom_components.optoma_projector.discovery.AmxListener.start",
+        AsyncMock(),
+    ):
+        yield
 
 
 class FakeProjector:

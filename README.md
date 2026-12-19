@@ -54,6 +54,16 @@ model includes one) and lets you change it.
 | Remote key | select | choose a key to send it; the state returns to blank on success or shows `ERROR` |
 | Remote | remote | `remote.send_command` with one or more key names |
 
+### Coverage and roadmap
+
+These entities cover only a sliver of what the protocol can do. The full
+command set (142 settings, 28 of them readable) is documented in
+**[docs/COMMANDS.md](docs/COMMANDS.md)**. Support varies by model, so a future
+version could auto-configure: at setup, probe each readable command and create
+entities only for the ones the projector answers (a projector replies `F` to
+commands it doesn't support), with write-only settings offered as buttons or
+selects alongside.
+
 Example script step:
 
 ```yaml
@@ -84,6 +94,11 @@ own menu still shows as the state.
   Some lists (inputs in particular) include values your model doesn't have.
 
 ## Command library
+
+**[docs/COMMANDS.md](docs/COMMANDS.md)** is the full command reference: all
+settings with write and read commands, value tables, notes and caveats. It is
+generated from `optoma-commands.json` by `scripts/gen_commands_md.py`; rerun
+that after editing the JSON (CI fails if the two drift apart).
 
 `optoma-commands.json` describes each setting: write command, read command,
 type, and the value tables (write and read codes differ for some settings,
