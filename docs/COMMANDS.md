@@ -22,7 +22,7 @@
 
 In the tables below `XX` is the projector ID (`00` = all projectors) and `n` the value. Example: `~0012 1` selects HDMI1 on every projector; `~00121 1` reads the current source back.
 
-**Write** codes and **read** codes differ for some settings (Main source HDMI1 is written as `1` but reads back as `7`), so value tables list both.
+**Write** codes and **read** codes differ for some settings (input source HDMI1 is written as `1` but reads back as `7`), so value tables list both.
 
 **ZK507-W** shows what was checked on an Optoma ZK507-W: ✅ the read works, ❌ the projector answers `F`. Blank means untested. Command support varies by model.
 

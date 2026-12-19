@@ -114,7 +114,7 @@ async def test_entities(hass: HomeAssistant, setup_entry, projector) -> None:
     print(ids)
     assert hass.states.get("switch.optoma_4kuhd_power").state == "on"
     assert hass.states.get("sensor.optoma_4kuhd_lamp_hours").state == "14930"
-    assert hass.states.get("select.optoma_4kuhd_main_source").state == "HDMI2"
+    assert hass.states.get("select.optoma_4kuhd_input_source").state == "HDMI2"
     assert hass.states.get("select.optoma_4kuhd_display_mode").state == "Movie"
     assert hass.states.get("sensor.optoma_4kuhd_model_name").state == "4KUHD"
     assert hass.states.get("sensor.optoma_4kuhd_serial_number").state == "Q0A0000AAAAAA0000"
@@ -124,14 +124,15 @@ async def test_entities(hass: HomeAssistant, setup_entry, projector) -> None:
     assert info.attributes["display_mode"] == "Movie"
     assert info.attributes["firmware"] == "C004"
     assert hass.states.get("remote.optoma_4kuhd_remote").state == "on"
+    assert ent.async_get("remote.optoma_4kuhd_remote").hidden_by is er.RegistryEntryHider.INTEGRATION
     assert hass.states.get("select.optoma_4kuhd_remote_key").state == "unknown"
 
 
 async def test_set_source_and_mode(hass: HomeAssistant, setup_entry, projector) -> None:
-    await hass.services.async_call("select", "select_option", {"entity_id": "select.optoma_4kuhd_main_source", "option": "HDMI1"}, blocking=True)
+    await hass.services.async_call("select", "select_option", {"entity_id": "select.optoma_4kuhd_input_source", "option": "HDMI1"}, blocking=True)
     await hass.async_block_till_done()
     assert ("12", "1") in projector.sent
-    assert hass.states.get("select.optoma_4kuhd_main_source").state == "HDMI1"
+    assert hass.states.get("select.optoma_4kuhd_input_source").state == "HDMI1"
     await hass.services.async_call("select", "select_option", {"entity_id": "select.optoma_4kuhd_display_mode", "option": "Bright"}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get("select.optoma_4kuhd_display_mode").state == "Bright"
@@ -158,7 +159,7 @@ async def test_power_off_clears_source(hass: HomeAssistant, setup_entry, project
     await hass.async_block_till_done()
     assert ("00", "0") in projector.sent
     assert hass.states.get("switch.optoma_4kuhd_power").state == "off"
-    assert hass.states.get("select.optoma_4kuhd_main_source").state == "unknown"
+    assert hass.states.get("select.optoma_4kuhd_input_source").state == "unknown"
 
 
 async def test_lamp_hours_polled_hourly(hass: HomeAssistant, setup_entry, projector) -> None:

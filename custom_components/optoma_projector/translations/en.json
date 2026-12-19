@@ -59,7 +59,7 @@
   "entity": {
     "remote": { "remote": { "name": "Remote" } },
     "select": {
-      "main_source": { "name": "Main source" },
+      "main_source": { "name": "Input source" },
       "display_mode": { "name": "Display mode" },
       "remote_key": { "name": "Remote key" }
     },

@@ -46,13 +46,13 @@ model includes one) and lets you change it.
 | Entity | Type | Updated |
 |---|---|---|
 | Power | switch | polled (every 30 s by default; change in the integration's options) |
-| Main source | select | polled; unknown while the projector is off |
+| Input source | select | polled; unknown while the projector is off |
 | Display mode | select | polled; unknown while the projector is off |
 | Lamp hours | sensor | at most once an hour |
 | Info | sensor | at setup; refresh with `homeassistant.update_entity`. The raw `~XX150 1` string, decoded into power, hours, source, firmware and display mode attributes |
 | Model name, Serial number | sensor | at setup |
 | Remote key | select | choose a key to send it; the state returns to blank on success or shows `ERROR` |
-| Remote | remote | `remote.send_command` with one or more key names |
+| Remote | remote | hidden by default; for `remote.send_command` in scripts. Its on/off toggle (every remote entity has one) mirrors Power |
 
 ### Coverage and roadmap
 
@@ -102,7 +102,7 @@ that after editing the JSON (CI fails if the two drift apart).
 
 `optoma-commands.json` describes each setting: write command, read command,
 type, and the value tables (write and read codes differ for some settings,
-e.g. Main source HDMI1 is written as `1` but read back as `7`). Entries
+e.g. input source HDMI1 is written as `1` but read back as `7`). Entries
 marked `"zk507": "ok"` were verified on a ZK507-W. Corrections and additions
 for other models are welcome.
 

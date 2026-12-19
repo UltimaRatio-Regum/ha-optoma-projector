@@ -1,0 +1,7 @@
+{
+  "entity": {
+    "select": {
+      "main_source": { "default": "mdi:video-input-hdmi" }
+    }
+  }
+}

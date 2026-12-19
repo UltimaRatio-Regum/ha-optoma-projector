@@ -39,7 +39,14 @@ async def async_setup_entry(
 
 
 class OptomaRemote(OptomaEntity, RemoteEntity):
-    """Sends simulated remote-control keys (~XX140 n)."""
+    """Sends simulated remote-control keys (~XX140 n).
+
+    Hidden by default: it exists for remote.send_command in scripts, and its
+    built-in on/off toggle (every remote entity has one) duplicates the Power
+    switch on dashboards. Still fully usable in scripts while hidden.
+    """
+
+    _attr_entity_registry_visible_default = False
 
     @property
     def is_on(self) -> bool | None:
