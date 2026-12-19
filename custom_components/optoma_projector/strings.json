@@ -1,0 +1,74 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Add an Optoma projector",
+        "menu_options": {
+          "discover": "Search the network",
+          "manual": "Enter an address"
+        }
+      },
+      "pick": {
+        "title": "Projectors found",
+        "data": { "host": "Projector" }
+      },
+      "manual": {
+        "title": "Projector address",
+        "description": "Telnet control must be on in the projector's network settings.",
+        "data": {
+          "host": "Host or IP address",
+          "port": "Telnet port",
+          "projector_id": "Projector ID"
+        },
+        "data_description": {
+          "projector_id": "0 unless the projector's ID was changed in its setup menu (0-99)."
+        }
+      },
+      "configure": {
+        "title": "Optoma projector at {host}",
+        "description": "The projector ID was read from the projector. Change it only if your installation addresses projectors by ID.",
+        "data": {
+          "port": "Telnet port",
+          "projector_id": "Projector ID"
+        }
+      }
+    },
+    "progress": {
+      "discovering": "Listening up to {seconds} seconds for AMX Device Discovery beacons, then scanning the local network for Optoma telnet ports if none arrive."
+    },
+    "error": {
+      "cannot_connect": "Could not connect. Check the address and that Telnet control is on.",
+      "not_optoma": "Something answered on that port, but not like an Optoma projector.",
+      "none_found": "No projectors found. Enter the address instead."
+    },
+    "abort": {
+      "already_configured": "This projector is already set up.",
+      "not_optoma": "Not an Optoma projector."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "data": { "scan_interval": "Seconds between polls of power, source and display mode" },
+        "data_description": { "scan_interval": "Lamp hours are always read at most once an hour." }
+      }
+    }
+  },
+  "entity": {
+    "remote": { "remote": { "name": "Remote" } },
+    "select": {
+      "main_source": { "name": "Main source" },
+      "display_mode": { "name": "Display mode" },
+      "remote_key": { "name": "Remote key" }
+    },
+    "sensor": {
+      "lamp_hours": { "name": "Lamp hours" },
+      "info": { "name": "Info" },
+      "model_name": { "name": "Model name" },
+      "serial_number": { "name": "Serial number" }
+    },
+    "switch": { "power": { "name": "Power" } }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "domain": "optoma_projector",
+  "name": "Optoma Projector (Telnet)",
+  "codeowners": [
+    "@UltimaRatio-Regum"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "network"
+  ],
+  "dhcp": [
+    {
+      "macaddress": "0060E9*"
+    }
+  ],
+  "documentation": "https://github.com/UltimaRatio-Regum/ha-optoma-projector",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/UltimaRatio-Regum/ha-optoma-projector/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

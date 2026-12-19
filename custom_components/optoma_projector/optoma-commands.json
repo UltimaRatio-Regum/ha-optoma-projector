@@ -1,0 +1,3473 @@
+{
+  "_comment": [
+    "Optoma RS-232 / Telnet command library for config-projector.sh.",
+    "Merged from Optoma 'RS232 Protocol Function List' PDFs: rs232-uhd42 (== rs232-zu510t, primary),",
+    "rs232-commands, rs232-usa (newer generic lists), rs232-ds309, rs232-ew628 (old lamp models).",
+    "Where the docs disagree the UHD42/ZU510T value wins and the conflict is noted in description."
+  ],
+  "protocol": {
+    "transport": "telnet port 23; port is silent until it receives a first line (answered with F)",
+    "write": "~<id><cmd> <param>\\r  ->  P | F",
+    "read": "~<id><cmd> <param>\\r  ->  OK<value> | F  (MAC reply is prefixed with '*')",
+    "id": "00 addresses all projectors; 01-99 a specific one",
+    "unsolicited": "INFO<n> status broadcasts may appear at any time"
+  },
+  "schema": {
+    "name/aliases": "matched case-insensitively, ignoring non-alphanumerics",
+    "set": "write command number (absent = read-only)",
+    "get": "{cmd, param} read command (info type: cmd only, param comes from items)",
+    "type": "enum | int | action | text | ip | info",
+    "values": "enum: {label, aliases?, set?, read?}; no set = read-only label, read differs from set on some commands",
+    "range": "int: documented [min, max], advisory only",
+    "param": "action: fixed parameter; destructive actions need -y",
+    "items": "info: {label, aliases?, param}",
+    "zk507": "ok = read verified on ZK507-W; unsupported = ZK507-W answers F to the read"
+  },
+  "settings": [
+    {
+      "name": "Power",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "00",
+      "get": {
+        "cmd": "124",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Power state",
+      "zk507": "ok"
+    },
+    {
+      "name": "Resync",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "01",
+      "type": "action",
+      "param": 1,
+      "description": "Re-sync to the input signal"
+    },
+    {
+      "name": "AVMute",
+      "aliases": [
+        "Blank",
+        "Shutter"
+      ],
+      "section": "Power / general",
+      "set": "02",
+      "get": {
+        "cmd": "355",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Blank the picture (some lists use write cmd 325)",
+      "zk507": "ok"
+    },
+    {
+      "name": "Mute",
+      "aliases": [
+        "AudioMute"
+      ],
+      "section": "Power / general",
+      "set": "03",
+      "get": {
+        "cmd": "356",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Audio mute (cmd 80 is an alternate write on some models)",
+      "zk507": "ok"
+    },
+    {
+      "name": "Freeze",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "04",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "aliases": [
+            "Unfreeze"
+          ],
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "aliases": [
+            "Freeze"
+          ],
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Freeze the picture"
+    },
+    {
+      "name": "ZoomIn",
+      "aliases": [
+        "DigitalZoomIn"
+      ],
+      "section": "Power / general",
+      "set": "05",
+      "type": "action",
+      "param": 1,
+      "description": "Digital zoom +"
+    },
+    {
+      "name": "ZoomOut",
+      "aliases": [
+        "DigitalZoomOut"
+      ],
+      "section": "Power / general",
+      "set": "06",
+      "type": "action",
+      "param": 1,
+      "description": "Digital zoom -"
+    },
+    {
+      "name": "PanUp",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "07",
+      "type": "action",
+      "param": 1,
+      "description": "Pan up while zoomed (old models)"
+    },
+    {
+      "name": "PanDown",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "08",
+      "type": "action",
+      "param": 1,
+      "description": "Pan down while zoomed (old models)"
+    },
+    {
+      "name": "PanLeft",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "09",
+      "type": "action",
+      "param": 1,
+      "description": "Pan left while zoomed (old models)"
+    },
+    {
+      "name": "PanRight",
+      "aliases": [],
+      "section": "Power / general",
+      "set": "10",
+      "type": "action",
+      "param": 1,
+      "description": "Pan right while zoomed (old models)"
+    },
+    {
+      "name": "Source",
+      "aliases": [
+        "Input",
+        "MainSource"
+      ],
+      "section": "Input",
+      "set": "12",
+      "get": {
+        "cmd": "121",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "None",
+          "aliases": [
+            "NoSignal"
+          ],
+          "read": 0
+        },
+        {
+          "label": "DVI",
+          "aliases": [
+            "DVID"
+          ],
+          "set": 2,
+          "read": 1
+        },
+        {
+          "label": "VGA",
+          "aliases": [
+            "VGA1"
+          ],
+          "set": 5,
+          "read": 2
+        },
+        {
+          "label": "VGA2",
+          "set": 6,
+          "read": 3
+        },
+        {
+          "label": "SVideo",
+          "read": 4
+        },
+        {
+          "label": "Video",
+          "set": 10,
+          "read": 5
+        },
+        {
+          "label": "BNC",
+          "read": 6
+        },
+        {
+          "label": "HDMI1",
+          "aliases": [
+            "HDMI"
+          ],
+          "set": 1,
+          "read": 7
+        },
+        {
+          "label": "HDMI2",
+          "set": 15,
+          "read": 8
+        },
+        {
+          "label": "HDMI3",
+          "aliases": [
+            "Dongle"
+          ],
+          "set": 16,
+          "read": 9
+        },
+        {
+          "label": "Multimedia",
+          "set": 11,
+          "read": 10
+        },
+        {
+          "label": "NetworkDisplay",
+          "set": 18,
+          "read": 13
+        },
+        {
+          "label": "HDBaseT",
+          "set": 21,
+          "read": 16
+        },
+        {
+          "label": "3GSDI",
+          "set": 22,
+          "read": 18
+        }
+      ],
+      "description": "Main input source",
+      "zk507": "ok"
+    },
+    {
+      "name": "SubSource",
+      "aliases": [
+        "PIPSource"
+      ],
+      "section": "Input",
+      "set": "305",
+      "get": {
+        "cmd": "131",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "VGA",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "HDMI1",
+          "aliases": [
+            "HDMI"
+          ],
+          "set": 1,
+          "read": 7
+        },
+        {
+          "label": "HDMI2",
+          "set": 15,
+          "read": 8
+        },
+        {
+          "label": "HDMI3",
+          "aliases": [
+            "Dongle"
+          ],
+          "set": 16,
+          "read": 9
+        },
+        {
+          "label": "DVI",
+          "set": 9,
+          "read": 1
+        },
+        {
+          "label": "HDBaseT",
+          "set": 10,
+          "read": 16
+        },
+        {
+          "label": "NetworkDisplay",
+          "set": 12,
+          "read": 13
+        },
+        {
+          "label": "3GSDI",
+          "set": 11,
+          "read": 17
+        }
+      ],
+      "description": "PIP/PBP sub source (write values differ between docs: these are rs232-usa's)",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "AutoSource",
+      "aliases": [],
+      "section": "Input",
+      "set": "563",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Auto source search (newer models)"
+    },
+    {
+      "name": "SourceLock",
+      "aliases": [],
+      "section": "Input",
+      "set": "100",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Source lock (old models; rs232-commands calls this Auto Source, inverted)"
+    },
+    {
+      "name": "Mode",
+      "aliases": [
+        "DisplayMode",
+        "ColorMode",
+        "PictureMode"
+      ],
+      "section": "Picture",
+      "set": "20",
+      "get": {
+        "cmd": "123",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "None",
+          "read": 0
+        },
+        {
+          "label": "Presentation",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Bright",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "Movie",
+          "aliases": [
+            "Cinema"
+          ],
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "sRGB",
+          "aliases": [
+            "REC709"
+          ],
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "User",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "User2",
+          "read": 6
+        },
+        {
+          "label": "Blackboard",
+          "read": 7
+        },
+        {
+          "label": "Classroom",
+          "read": 8
+        },
+        {
+          "label": "3D",
+          "set": 9,
+          "read": 9
+        },
+        {
+          "label": "DICOMSIM",
+          "aliases": [
+            "DICOM"
+          ],
+          "set": 13,
+          "read": 10
+        },
+        {
+          "label": "Film",
+          "read": 11
+        },
+        {
+          "label": "Game",
+          "read": 12
+        },
+        {
+          "label": "Cinema2",
+          "read": 13
+        },
+        {
+          "label": "Vivid",
+          "read": 14
+        },
+        {
+          "label": "ISFDay",
+          "read": 15
+        },
+        {
+          "label": "ISFNight",
+          "read": 16
+        },
+        {
+          "label": "2DHighSpeed",
+          "set": 18,
+          "read": 18
+        },
+        {
+          "label": "Blending",
+          "set": 19,
+          "read": 19
+        }
+      ],
+      "description": "Display mode",
+      "zk507": "ok"
+    },
+    {
+      "name": "Brightness",
+      "aliases": [],
+      "section": "Picture",
+      "set": "21",
+      "get": {
+        "cmd": "125",
+        "param": 1
+      },
+      "type": "int",
+      "range": [
+        -50,
+        50
+      ],
+      "description": "Docs say 0~100; ZK507 reads +00 at default, so likely -50..50",
+      "zk507": "ok"
+    },
+    {
+      "name": "BrightnessStep",
+      "aliases": [],
+      "section": "Picture",
+      "set": "46",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Down",
+          "aliases": [
+            "Minus"
+          ],
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Up",
+          "aliases": [
+            "Plus"
+          ],
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "Nudge brightness by one step"
+    },
+    {
+      "name": "Contrast",
+      "aliases": [],
+      "section": "Picture",
+      "set": "22",
+      "get": {
+        "cmd": "126",
+        "param": 1
+      },
+      "type": "int",
+      "range": [
+        -50,
+        50
+      ],
+      "description": "Docs say 0~100; ZK507 accepted 25/50, rejected 75",
+      "zk507": "ok"
+    },
+    {
+      "name": "ContrastStep",
+      "aliases": [],
+      "section": "Picture",
+      "set": "47",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Down",
+          "aliases": [
+            "Minus"
+          ],
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Up",
+          "aliases": [
+            "Plus"
+          ],
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "Nudge contrast by one step"
+    },
+    {
+      "name": "Sharpness",
+      "aliases": [],
+      "section": "Picture",
+      "set": "23",
+      "type": "int",
+      "range": [
+        0,
+        31
+      ],
+      "description": "Range varies by model (0~4, 0~8, 0~10, 0~31)"
+    },
+    {
+      "name": "Saturation",
+      "aliases": [
+        "Color"
+      ],
+      "section": "Picture",
+      "set": "45",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "Color saturation (video sources)"
+    },
+    {
+      "name": "Hue",
+      "aliases": [
+        "Tint"
+      ],
+      "section": "Picture",
+      "set": "44",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "Tint (video sources)"
+    },
+    {
+      "name": "Gamma",
+      "aliases": [
+        "Degamma"
+      ],
+      "section": "Picture",
+      "set": "35",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Film",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Video",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "Graphics",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "2.2",
+          "aliases": [
+            "Standard"
+          ],
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "1.8",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "2.0",
+          "set": 6,
+          "read": 6
+        },
+        {
+          "label": "2.6",
+          "set": 8,
+          "read": 8
+        },
+        {
+          "label": "Blackboard",
+          "set": 10,
+          "read": 10
+        },
+        {
+          "label": "DICOMSIM",
+          "aliases": [
+            "DICOM"
+          ],
+          "set": 11,
+          "read": 11
+        },
+        {
+          "label": "2.4",
+          "set": 12,
+          "read": 12
+        },
+        {
+          "label": "Enhphoto",
+          "set": 15,
+          "read": 15
+        },
+        {
+          "label": "Cubit",
+          "set": 16,
+          "read": 16
+        }
+      ],
+      "description": "Conflicts: rs232-commands has Blackboard=12 Graphic=13"
+    },
+    {
+      "name": "ColorTemperature",
+      "aliases": [
+        "ColorTemp"
+      ],
+      "section": "Picture",
+      "set": "36",
+      "get": {
+        "cmd": "128",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "5500K",
+          "aliases": [
+            "Warm"
+          ],
+          "set": 4,
+          "read": 1
+        },
+        {
+          "label": "6500K",
+          "aliases": [
+            "Standard",
+            "Medium"
+          ],
+          "set": 1,
+          "read": 2
+        },
+        {
+          "label": "7500K",
+          "aliases": [
+            "Cool"
+          ],
+          "set": 2,
+          "read": 4
+        },
+        {
+          "label": "8500K",
+          "aliases": [
+            "Cold"
+          ],
+          "set": 3,
+          "read": 5
+        },
+        {
+          "label": "9500K",
+          "set": 6,
+          "read": 6
+        }
+      ],
+      "description": "UHD42 read map. rs232-commands reads Warm=3 Medium=0 Cool=1 Cold=2 instead -- UNVERIFIED which the ZK507 uses (it reads 2)",
+      "zk507": "ok"
+    },
+    {
+      "name": "ColorSpace",
+      "aliases": [],
+      "section": "Picture",
+      "set": "37",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Auto",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "RGB",
+          "aliases": [
+            "RGB0-255"
+          ],
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "YUV",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "RGB16-235",
+          "aliases": [
+            "RGBVideo"
+          ],
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "REC709",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "REC601",
+          "set": 6,
+          "read": 6
+        }
+      ],
+      "description": "Input color space"
+    },
+    {
+      "name": "DynamicBlack",
+      "aliases": [],
+      "section": "Picture",
+      "set": "191",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Dynamic black"
+    },
+    {
+      "name": "BrilliantColor",
+      "aliases": [
+        "WhitePeaking"
+      ],
+      "section": "Picture",
+      "set": "34",
+      "type": "int",
+      "range": [
+        0,
+        10
+      ],
+      "description": "Old models; newer lists use 34x numbers for color matching"
+    },
+    {
+      "name": "WallColor",
+      "aliases": [],
+      "section": "Picture",
+      "set": "506",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "aliases": [
+            "White"
+          ],
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "LightBlue",
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "Pink",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "LightYellow",
+          "set": 7,
+          "read": 7
+        },
+        {
+          "label": "DarkGreen",
+          "set": 8,
+          "read": 8
+        }
+      ],
+      "description": "Wall color compensation"
+    },
+    {
+      "name": "ColorEnhancement",
+      "aliases": [
+        "HSG"
+      ],
+      "section": "Picture",
+      "set": "410",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Enhancement1",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "Enhancement2",
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "User",
+          "set": 5,
+          "read": 5
+        }
+      ],
+      "description": "HSG color enhancement (rs232-commands)"
+    },
+    {
+      "name": "ColorWheelSpeed",
+      "aliases": [],
+      "section": "Picture",
+      "set": "547",
+      "type": "enum",
+      "values": [
+        {
+          "label": "2X",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "3X",
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "Color wheel speed (rs232-commands)"
+    },
+    {
+      "name": "FilmMode",
+      "aliases": [
+        "PCMode"
+      ],
+      "section": "Picture",
+      "set": "549",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "PC mode (rs232-commands)"
+    },
+    {
+      "name": "PictureReset",
+      "aliases": [
+        "DisplayReset"
+      ],
+      "section": "Picture",
+      "set": "215",
+      "type": "action",
+      "param": 1,
+      "destructive": true,
+      "description": "Reset display settings to default"
+    },
+    {
+      "name": "RedGain",
+      "aliases": [],
+      "section": "Picture",
+      "set": "24",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "RGB gain (some models -50..50)"
+    },
+    {
+      "name": "GreenGain",
+      "aliases": [],
+      "section": "Picture",
+      "set": "25",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "RGB gain"
+    },
+    {
+      "name": "BlueGain",
+      "aliases": [],
+      "section": "Picture",
+      "set": "26",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "RGB gain"
+    },
+    {
+      "name": "RedOffset",
+      "aliases": [
+        "RedBias"
+      ],
+      "section": "Picture",
+      "set": "27",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "RGB offset"
+    },
+    {
+      "name": "GreenOffset",
+      "aliases": [
+        "GreenBias"
+      ],
+      "section": "Picture",
+      "set": "28",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "RGB offset"
+    },
+    {
+      "name": "BlueOffset",
+      "aliases": [
+        "BlueBias"
+      ],
+      "section": "Picture",
+      "set": "29",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "RGB offset"
+    },
+    {
+      "name": "RGBReset",
+      "aliases": [],
+      "section": "Picture",
+      "set": "517",
+      "type": "action",
+      "param": 1,
+      "destructive": true,
+      "description": "Reset RGB gain/offset"
+    },
+    {
+      "name": "CMWhiteRed",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "345",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching: white red"
+    },
+    {
+      "name": "CMWhiteGreen",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "346",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching: white green"
+    },
+    {
+      "name": "CMWhiteBlue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "347",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching: white blue"
+    },
+    {
+      "name": "CMRedSaturation",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "333",
+      "type": "int",
+      "range": [
+        0,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMRedHue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "327",
+      "type": "int",
+      "range": [
+        -99,
+        99
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMRedGain",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "339",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMGreenSaturation",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "334",
+      "type": "int",
+      "range": [
+        0,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMGreenHue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "328",
+      "type": "int",
+      "range": [
+        -99,
+        99
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMGreenGain",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "340",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMBlueSaturation",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "335",
+      "type": "int",
+      "range": [
+        0,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMBlueHue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "329",
+      "type": "int",
+      "range": [
+        -99,
+        99
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMBlueGain",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "341",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMCyanSaturation",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "336",
+      "type": "int",
+      "range": [
+        0,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMCyanHue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "330",
+      "type": "int",
+      "range": [
+        -99,
+        99
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMCyanGain",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "342",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMYellowSaturation",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "337",
+      "type": "int",
+      "range": [
+        0,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMYellowHue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "331",
+      "type": "int",
+      "range": [
+        -99,
+        99
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMYellowGain",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "343",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMMagentaSaturation",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "338",
+      "type": "int",
+      "range": [
+        0,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMMagentaHue",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "332",
+      "type": "int",
+      "range": [
+        -99,
+        99
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "CMMagentaGain",
+      "aliases": [],
+      "section": "Color matching (UHD42 numbering; rs232-commands swaps Hue/Saturation and C/Y/M)",
+      "set": "344",
+      "type": "int",
+      "range": [
+        1,
+        199
+      ],
+      "description": "Color matching"
+    },
+    {
+      "name": "AspectRatio",
+      "aliases": [
+        "Aspect",
+        "Format"
+      ],
+      "section": "Geometry / screen",
+      "set": "60",
+      "get": {
+        "cmd": "127",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "None",
+          "read": 0
+        },
+        {
+          "label": "4:3",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "16:9",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "16:10",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "LBX",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "Native",
+          "set": 6,
+          "read": 6
+        },
+        {
+          "label": "Auto",
+          "set": 7,
+          "read": 7
+        }
+      ],
+      "description": "Aspect ratio",
+      "zk507": "ok"
+    },
+    {
+      "name": "Projection",
+      "aliases": [
+        "ProjectionMode"
+      ],
+      "section": "Geometry / screen",
+      "set": "71",
+      "get": {
+        "cmd": "129",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Front",
+          "set": 1,
+          "read": 0
+        },
+        {
+          "label": "Rear",
+          "set": 2,
+          "read": 1
+        },
+        {
+          "label": "FrontCeiling",
+          "aliases": [
+            "Ceiling"
+          ],
+          "set": 3,
+          "read": 2
+        },
+        {
+          "label": "RearCeiling",
+          "set": 4,
+          "read": 3
+        }
+      ],
+      "description": "UHD42 read map. rs232-usa reads FrontCeiling=1 Rear=2 instead -- UNVERIFIED (ZK507 reads 2)",
+      "zk507": "ok"
+    },
+    {
+      "name": "CeilingMount",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "513",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Auto",
+          "set": 3,
+          "read": 3
+        }
+      ],
+      "description": "Ceiling mount (models with separate ceiling/rear settings)"
+    },
+    {
+      "name": "RearProjection",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "514",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Rear projection (models with separate ceiling/rear settings)"
+    },
+    {
+      "name": "DigitalZoom",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "62",
+      "type": "int",
+      "range": [
+        0,
+        10
+      ],
+      "description": "Digital zoom level"
+    },
+    {
+      "name": "HDigitalZoom",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "504",
+      "type": "int",
+      "range": [
+        50,
+        400
+      ],
+      "description": "Horizontal digital zoom %"
+    },
+    {
+      "name": "VDigitalZoom",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "505",
+      "type": "int",
+      "range": [
+        50,
+        400
+      ],
+      "description": "Vertical digital zoom %"
+    },
+    {
+      "name": "HDigitalShift",
+      "aliases": [
+        "HImageShift"
+      ],
+      "section": "Geometry / screen",
+      "set": "63",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "Horizontal digital shift (old models: -50..50)"
+    },
+    {
+      "name": "VDigitalShift",
+      "aliases": [
+        "VImageShift"
+      ],
+      "section": "Geometry / screen",
+      "set": "64",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "Vertical digital shift"
+    },
+    {
+      "name": "Overscan",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "61",
+      "type": "int",
+      "range": [
+        0,
+        12
+      ],
+      "description": "Overscan (old models)"
+    },
+    {
+      "name": "HKeystone",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "65",
+      "get": {
+        "cmd": "543",
+        "param": 4
+      },
+      "type": "int",
+      "range": [
+        -40,
+        40
+      ],
+      "description": "Horizontal keystone",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "VKeystone",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "66",
+      "get": {
+        "cmd": "543",
+        "param": 3
+      },
+      "type": "int",
+      "range": [
+        -40,
+        40
+      ],
+      "description": "Vertical keystone",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "ImageSize",
+      "aliases": [
+        "WarpSize"
+      ],
+      "section": "Geometry / screen",
+      "set": "67",
+      "get": {
+        "cmd": "543",
+        "param": 5
+      },
+      "type": "int",
+      "range": [
+        -25,
+        0
+      ],
+      "description": "Image size (rs232-usa)",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "ImageHShift",
+      "aliases": [
+        "WarpHShift"
+      ],
+      "section": "Geometry / screen",
+      "set": "68",
+      "get": {
+        "cmd": "543",
+        "param": 6
+      },
+      "type": "int",
+      "range": [
+        -250,
+        250
+      ],
+      "description": "Image H shift (rs232-usa)",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "ImageVShift",
+      "aliases": [
+        "WarpVShift"
+      ],
+      "section": "Geometry / screen",
+      "set": "69",
+      "get": {
+        "cmd": "543",
+        "param": 7
+      },
+      "type": "int",
+      "range": [
+        -100,
+        100
+      ],
+      "description": "Image V shift (rs232-usa)",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "HPincushion",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "300",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "Horizontal pincushion"
+    },
+    {
+      "name": "VPincushion",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "301",
+      "type": "int",
+      "range": [
+        0,
+        100
+      ],
+      "description": "Vertical pincushion"
+    },
+    {
+      "name": "GeometryReset",
+      "aliases": [
+        "ScreenReset"
+      ],
+      "section": "Geometry / screen",
+      "set": "561",
+      "type": "action",
+      "param": 1,
+      "destructive": true,
+      "description": "Reset geometric correction"
+    },
+    {
+      "name": "Phase",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "74",
+      "type": "int",
+      "range": [
+        0,
+        31
+      ],
+      "description": "VGA phase"
+    },
+    {
+      "name": "Clock",
+      "aliases": [
+        "Frequency"
+      ],
+      "section": "Geometry / screen",
+      "set": "73",
+      "type": "int",
+      "range": [
+        -5,
+        5
+      ],
+      "description": "VGA clock / frequency"
+    },
+    {
+      "name": "HPosition",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "75",
+      "type": "int",
+      "range": [
+        -5,
+        5
+      ],
+      "description": "VGA H position"
+    },
+    {
+      "name": "VPosition",
+      "aliases": [],
+      "section": "Geometry / screen",
+      "set": "76",
+      "type": "int",
+      "range": [
+        -5,
+        5
+      ],
+      "description": "VGA V position"
+    },
+    {
+      "name": "PIP",
+      "aliases": [
+        "PIPFunction"
+      ],
+      "section": "PIP / PBP",
+      "set": "302",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "PIP",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "PBP",
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "PIP/PBP function"
+    },
+    {
+      "name": "PIPLocation",
+      "aliases": [
+        "PIPLayout"
+      ],
+      "section": "PIP / PBP",
+      "set": "303",
+      "type": "enum",
+      "values": [
+        {
+          "label": "TopLeft",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "TopRight",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "BottomLeft",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "BottomRight",
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "PBPMainLeft",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "PBPMainTop",
+          "set": 6,
+          "read": 6
+        },
+        {
+          "label": "PBPMainRight",
+          "set": 7,
+          "read": 7
+        },
+        {
+          "label": "PBPMainBottom",
+          "set": 8,
+          "read": 8
+        }
+      ],
+      "description": "PIP/PBP layout"
+    },
+    {
+      "name": "PIPSize",
+      "aliases": [],
+      "section": "PIP / PBP",
+      "set": "304",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Large",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Medium",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "Small",
+          "set": 3,
+          "read": 3
+        }
+      ],
+      "description": "PIP size"
+    },
+    {
+      "name": "PIPSwap",
+      "aliases": [],
+      "section": "PIP / PBP",
+      "set": "306",
+      "type": "action",
+      "param": 1,
+      "description": "Swap main/sub"
+    },
+    {
+      "name": "3DMode",
+      "aliases": [
+        "3D"
+      ],
+      "section": "3D",
+      "set": "230",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Auto",
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "On",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "Off",
+          "set": 6,
+          "read": 6
+        }
+      ],
+      "description": "3D mode (rs232-commands uses 230 for DLP-Link Off=0 On=1)"
+    },
+    {
+      "name": "3DFormat",
+      "aliases": [],
+      "section": "3D",
+      "set": "405",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Auto",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "SideBySide",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "TopAndBottom",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "FrameSequential",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "FramePacking",
+          "set": 7,
+          "read": 7
+        },
+        {
+          "label": "Off",
+          "set": 8,
+          "read": 8
+        },
+        {
+          "label": "FieldSequential",
+          "set": 9,
+          "read": 9
+        }
+      ],
+      "description": "3D format"
+    },
+    {
+      "name": "3DInvert",
+      "aliases": [
+        "3DSyncInvert"
+      ],
+      "section": "3D",
+      "set": "231",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "3D sync invert"
+    },
+    {
+      "name": "LensZoom",
+      "aliases": [],
+      "section": "Lens",
+      "set": "307",
+      "type": "enum",
+      "values": [
+        {
+          "label": "In",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Out",
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "Motorised zoom, one step"
+    },
+    {
+      "name": "LensFocus",
+      "aliases": [
+        "Focus"
+      ],
+      "section": "Lens",
+      "set": "308",
+      "type": "enum",
+      "values": [
+        {
+          "label": "In",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Out",
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "Motorised focus, one step"
+    },
+    {
+      "name": "LensShift",
+      "aliases": [],
+      "section": "Lens",
+      "set": "84",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Up",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "Down",
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "Left",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "Right",
+          "set": 6,
+          "read": 6
+        }
+      ],
+      "description": "Motorised lens shift, one step"
+    },
+    {
+      "name": "LensMemoryApply",
+      "aliases": [
+        "LensMemoryLoad"
+      ],
+      "section": "Lens",
+      "set": "359",
+      "type": "int",
+      "range": [
+        1,
+        5
+      ],
+      "description": "Apply lens memory slot"
+    },
+    {
+      "name": "LensMemorySave",
+      "aliases": [],
+      "section": "Lens",
+      "set": "360",
+      "type": "int",
+      "range": [
+        1,
+        5
+      ],
+      "description": "Save current lens position to slot"
+    },
+    {
+      "name": "LensCalibration",
+      "aliases": [],
+      "section": "Lens",
+      "set": "525",
+      "type": "action",
+      "param": 1,
+      "description": "Run lens calibration"
+    },
+    {
+      "name": "LensLock",
+      "aliases": [],
+      "section": "Lens",
+      "set": "349",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Lens lock"
+    },
+    {
+      "name": "Language",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "70",
+      "type": "enum",
+      "values": [
+        {
+          "label": "English",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "German",
+          "aliases": [
+            "Deutsch"
+          ],
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "French",
+          "aliases": [
+            "Francais"
+          ],
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "Italian",
+          "aliases": [
+            "Italiano"
+          ],
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "Spanish",
+          "aliases": [
+            "Espanol"
+          ],
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "Portuguese",
+          "aliases": [
+            "Portugues"
+          ],
+          "set": 6,
+          "read": 6
+        },
+        {
+          "label": "Polish",
+          "aliases": [
+            "Polski"
+          ],
+          "set": 7,
+          "read": 7
+        },
+        {
+          "label": "Dutch",
+          "aliases": [
+            "Nederlands"
+          ],
+          "set": 8,
+          "read": 8
+        },
+        {
+          "label": "Swedish",
+          "aliases": [
+            "Svenska"
+          ],
+          "set": 9,
+          "read": 9
+        },
+        {
+          "label": "Norwegian",
+          "set": 10,
+          "read": 10
+        },
+        {
+          "label": "Finnish",
+          "aliases": [
+            "Suomi"
+          ],
+          "set": 11,
+          "read": 11
+        },
+        {
+          "label": "Greek",
+          "set": 12,
+          "read": 12
+        },
+        {
+          "label": "TraditionalChinese",
+          "set": 13,
+          "read": 13
+        },
+        {
+          "label": "SimplifiedChinese",
+          "set": 14,
+          "read": 14
+        },
+        {
+          "label": "Japanese",
+          "set": 15,
+          "read": 15
+        },
+        {
+          "label": "Korean",
+          "set": 16,
+          "read": 16
+        },
+        {
+          "label": "Russian",
+          "set": 17,
+          "read": 17
+        },
+        {
+          "label": "Hungarian",
+          "aliases": [
+            "Magyar"
+          ],
+          "set": 18,
+          "read": 18
+        },
+        {
+          "label": "Czech",
+          "set": 19,
+          "read": 19
+        },
+        {
+          "label": "Arabic",
+          "set": 20,
+          "read": 20
+        },
+        {
+          "label": "Thai",
+          "set": 21,
+          "read": 21
+        },
+        {
+          "label": "Turkish",
+          "set": 22,
+          "read": 22
+        },
+        {
+          "label": "Farsi",
+          "set": 23,
+          "read": 23
+        },
+        {
+          "label": "Danish",
+          "aliases": [
+            "Dansk"
+          ],
+          "set": 24,
+          "read": 24
+        },
+        {
+          "label": "Vietnamese",
+          "set": 25,
+          "read": 25
+        },
+        {
+          "label": "Indonesian",
+          "set": 26,
+          "read": 26
+        },
+        {
+          "label": "Romanian",
+          "set": 27,
+          "read": 27
+        },
+        {
+          "label": "Slovak",
+          "set": 28,
+          "read": 28
+        }
+      ],
+      "description": "OSD language"
+    },
+    {
+      "name": "MenuLocation",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "72",
+      "type": "enum",
+      "values": [
+        {
+          "label": "TopLeft",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "TopRight",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "Center",
+          "aliases": [
+            "Centre"
+          ],
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "BottomLeft",
+          "set": 4,
+          "read": 4
+        },
+        {
+          "label": "BottomRight",
+          "set": 5,
+          "read": 5
+        }
+      ],
+      "description": "OSD position"
+    },
+    {
+      "name": "MenuTransparency",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "526",
+      "type": "int",
+      "range": [
+        0,
+        9
+      ],
+      "description": "OSD transparency"
+    },
+    {
+      "name": "InformationHide",
+      "aliases": [
+        "InfoHide"
+      ],
+      "section": "Setup / menu",
+      "set": "102",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Hide on-screen info messages"
+    },
+    {
+      "name": "InfoMenu",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "313",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Close",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Open",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Open/close the on-screen Information menu"
+    },
+    {
+      "name": "KeypadLock",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "103",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Lock the projector keypad (old models)"
+    },
+    {
+      "name": "IRFunction",
+      "aliases": [
+        "IR"
+      ],
+      "section": "Setup / menu",
+      "set": "11",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Accept IR remote"
+    },
+    {
+      "name": "RemoteCode",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "350",
+      "type": "int",
+      "range": [
+        0,
+        99
+      ],
+      "description": "IR remote code"
+    },
+    {
+      "name": "ProjectorID",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "79",
+      "type": "int",
+      "range": [
+        0,
+        99
+      ],
+      "description": "RS-232 projector ID (id 00 in a command always addresses all projectors)"
+    },
+    {
+      "name": "TestPattern",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "195",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "aliases": [
+            "None"
+          ],
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Grid",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "White",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "GridAlt",
+          "set": 3,
+          "read": 3
+        },
+        {
+          "label": "Red",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "Green",
+          "set": 6,
+          "read": 6
+        },
+        {
+          "label": "Blue",
+          "set": 7,
+          "read": 7
+        },
+        {
+          "label": "Yellow",
+          "set": 8,
+          "read": 8
+        },
+        {
+          "label": "Magenta",
+          "set": 9,
+          "read": 9
+        },
+        {
+          "label": "Cyan",
+          "set": 10,
+          "read": 10
+        },
+        {
+          "label": "Black",
+          "set": 11,
+          "read": 11
+        }
+      ],
+      "description": "Test pattern (UHD42 lists Grid=3)"
+    },
+    {
+      "name": "GridPattern",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "57",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Red",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Green",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "White",
+          "set": 3,
+          "read": 3
+        }
+      ],
+      "description": "Grid overlay (rs232-commands)"
+    },
+    {
+      "name": "BackgroundColor",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "104",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Blue",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "Black",
+          "set": 2,
+          "read": 2
+        },
+        {
+          "label": "White",
+          "set": 5,
+          "read": 5
+        },
+        {
+          "label": "Logo",
+          "set": 7,
+          "read": 7
+        }
+      ],
+      "description": "Background color. CONFLICT: rs232-usa uses 104 for Signal Power On"
+    },
+    {
+      "name": "SignalPowerOn",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "104",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Power on when a signal appears. CONFLICT: other docs use 104 for Background Color"
+    },
+    {
+      "name": "Logo",
+      "aliases": [
+        "StartupLogo"
+      ],
+      "section": "Setup / menu",
+      "set": "82",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Default",
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "User",
+          "set": 2,
+          "read": 2
+        }
+      ],
+      "description": "Start-up logo"
+    },
+    {
+      "name": "LogoCapture",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "83",
+      "type": "action",
+      "param": 1,
+      "description": "Capture the current image as the user logo"
+    },
+    {
+      "name": "Speaker",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "310",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Internal speaker"
+    },
+    {
+      "name": "AudioOut",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "510",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Audio out"
+    },
+    {
+      "name": "Microphone",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "562",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Microphone"
+    },
+    {
+      "name": "Volume",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "81",
+      "type": "int",
+      "range": [
+        0,
+        30
+      ],
+      "description": "Speaker volume (0~15 on some models)"
+    },
+    {
+      "name": "MicrophoneVolume",
+      "aliases": [
+        "MicVolume"
+      ],
+      "section": "Setup / menu",
+      "set": "93",
+      "type": "int",
+      "range": [
+        0,
+        30
+      ],
+      "description": "Microphone volume"
+    },
+    {
+      "name": "VGAOutStandby",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "309",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "VGA out in standby"
+    },
+    {
+      "name": "LANStandby",
+      "aliases": [],
+      "section": "Setup / menu",
+      "set": "450",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "LAN in standby"
+    },
+    {
+      "name": "DirectPowerOn",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "105",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Power on when AC is applied"
+    },
+    {
+      "name": "AutoPowerOff",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "106",
+      "type": "int",
+      "range": [
+        0,
+        120
+      ],
+      "description": "Minutes, 5-minute steps (0 = off)"
+    },
+    {
+      "name": "SleepTimer",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "107",
+      "type": "int",
+      "range": [
+        0,
+        990
+      ],
+      "description": "Minutes, 10-minute steps (0 = off)"
+    },
+    {
+      "name": "StandbyPowerMode",
+      "aliases": [
+        "StandbyMode"
+      ],
+      "section": "Power settings / light source",
+      "set": "114",
+      "get": {
+        "cmd": "150",
+        "param": 16
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Communication",
+          "aliases": [
+            "Active"
+          ],
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Eco",
+          "aliases": [
+            "0.5W"
+          ],
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Standby power. Keep Communication for network control!",
+      "zk507": "ok"
+    },
+    {
+      "name": "PowerMode",
+      "aliases": [
+        "BrightnessMode",
+        "LightMode"
+      ],
+      "section": "Power settings / light source",
+      "set": "110",
+      "get": {
+        "cmd": "150",
+        "param": 15
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Eco",
+          "aliases": [
+            "STD"
+          ],
+          "set": 2,
+          "read": 0
+        },
+        {
+          "label": "Normal",
+          "aliases": [
+            "Bright"
+          ],
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Light source / lamp power mode",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "ConstantPower",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "326",
+      "type": "int",
+      "range": [
+        0,
+        99
+      ],
+      "description": "Constant power level (rs232-commands)"
+    },
+    {
+      "name": "ConstantLuminance",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "522",
+      "type": "int",
+      "range": [
+        0,
+        99
+      ],
+      "description": "Constant luminance level (rs232-commands)"
+    },
+    {
+      "name": "HighAltitude",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "101",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Off",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "On",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "High altitude fan mode"
+    },
+    {
+      "name": "FilterInstalled",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "320",
+      "type": "enum",
+      "values": [
+        {
+          "label": "No",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Yes",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Optional filter installed"
+    },
+    {
+      "name": "FilterHours",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "get": {
+        "cmd": "321",
+        "param": 1
+      },
+      "type": "text",
+      "description": "Filter usage hours",
+      "zk507": "unsupported"
+    },
+    {
+      "name": "FilterReminder",
+      "aliases": [],
+      "section": "Power settings / light source",
+      "set": "322",
+      "type": "int",
+      "range": [
+        0,
+        1000
+      ],
+      "description": "Filter reminder hours"
+    },
+    {
+      "name": "FilterReset",
+      "aliases": [
+        "FilterCleaned"
+      ],
+      "section": "Power settings / light source",
+      "set": "323",
+      "type": "enum",
+      "values": [
+        {
+          "label": "No",
+          "set": 0,
+          "read": 0
+        },
+        {
+          "label": "Yes",
+          "set": 1,
+          "read": 1
+        }
+      ],
+      "description": "Confirm filter cleaned"
+    },
+    {
+      "name": "ResetAll",
+      "aliases": [
+        "FactoryReset"
+      ],
+      "section": "Power settings / light source",
+      "set": "112",
+      "type": "action",
+      "param": 1,
+      "destructive": true,
+      "description": "Reset ALL settings to factory default"
+    },
+    {
+      "name": "Information",
+      "aliases": [
+        "Info"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "150"
+      },
+      "type": "info",
+      "items": [
+        {
+          "label": "InfoString",
+          "aliases": [
+            "Status"
+          ],
+          "param": 1
+        },
+        {
+          "label": "NativeResolution",
+          "param": 2
+        },
+        {
+          "label": "MainSourceName",
+          "param": 3
+        },
+        {
+          "label": "Resolution",
+          "aliases": [
+            "MainResolution"
+          ],
+          "param": 4
+        },
+        {
+          "label": "SignalFormat",
+          "param": 5
+        },
+        {
+          "label": "PixelClock",
+          "param": 6
+        },
+        {
+          "label": "HRefresh",
+          "aliases": [
+            "HorizontalRefresh"
+          ],
+          "param": 7
+        },
+        {
+          "label": "VRefresh",
+          "aliases": [
+            "VerticalRefresh",
+            "RefreshRate"
+          ],
+          "param": 8
+        },
+        {
+          "label": "SubSourceName",
+          "param": 9
+        },
+        {
+          "label": "SubResolution",
+          "param": 10
+        },
+        {
+          "label": "SubSignalFormat",
+          "param": 11
+        },
+        {
+          "label": "SubPixelClock",
+          "param": 12
+        },
+        {
+          "label": "SubHRefresh",
+          "param": 13
+        },
+        {
+          "label": "SubVRefresh",
+          "param": 14
+        },
+        {
+          "label": "LightSourceMode",
+          "param": 15
+        },
+        {
+          "label": "StandbyPowerMode",
+          "param": 16
+        },
+        {
+          "label": "DHCP",
+          "param": 17
+        },
+        {
+          "label": "Temperature",
+          "aliases": [
+            "SystemTemperature"
+          ],
+          "param": 18
+        },
+        {
+          "label": "Undocumented19",
+          "param": 19
+        }
+      ],
+      "description": "Info block. ZK507 answers 1-8, 16-19"
+    },
+    {
+      "name": "Hours",
+      "aliases": [
+        "LampHours",
+        "LightSourceHours"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "108"
+      },
+      "type": "info",
+      "items": [
+        {
+          "label": "Total",
+          "param": 1
+        },
+        {
+          "label": "Normal",
+          "param": 3
+        },
+        {
+          "label": "Eco",
+          "param": 4
+        }
+      ],
+      "description": "Light source hours. ZK507 answers 1, 3, 4"
+    },
+    {
+      "name": "ModelName",
+      "aliases": [
+        "Model"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "151",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "SVGA",
+          "read": 1
+        },
+        {
+          "label": "XGA",
+          "read": 2
+        },
+        {
+          "label": "WXGA",
+          "read": 3
+        },
+        {
+          "label": "1080P",
+          "read": 4
+        },
+        {
+          "label": "WUXGA",
+          "read": 5
+        },
+        {
+          "label": "4KUHD",
+          "read": 6
+        }
+      ],
+      "description": "Resolution class. ZK507 reads 6 (label inferred)"
+    },
+    {
+      "name": "SoftwareVersion",
+      "aliases": [
+        "Firmware",
+        "FWVersion"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "122",
+        "param": 1
+      },
+      "type": "text",
+      "description": "Firmware version",
+      "zk507": "ok"
+    },
+    {
+      "name": "SerialNumber",
+      "aliases": [
+        "SNID"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "353",
+        "param": 1
+      },
+      "type": "text",
+      "description": "Serial number",
+      "zk507": "ok"
+    },
+    {
+      "name": "ProtocolVersion",
+      "aliases": [
+        "RS232Version"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "152",
+        "param": 1
+      },
+      "type": "text",
+      "description": "RS-232 protocol version",
+      "zk507": "ok"
+    },
+    {
+      "name": "MACAddress",
+      "aliases": [
+        "MAC"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "555",
+        "param": 1
+      },
+      "type": "text",
+      "description": "MAC address (slow: ~4 s)",
+      "zk507": "ok"
+    },
+    {
+      "name": "IPAddress",
+      "aliases": [
+        "IP"
+      ],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "87",
+        "param": 3
+      },
+      "type": "ip",
+      "description": "IP address",
+      "zk507": "ok"
+    },
+    {
+      "name": "NetworkStatus",
+      "aliases": [],
+      "section": "Read-only information",
+      "get": {
+        "cmd": "87",
+        "param": 1
+      },
+      "type": "enum",
+      "values": [
+        {
+          "label": "Disconnected",
+          "read": 0
+        },
+        {
+          "label": "Connected",
+          "read": 1
+        }
+      ],
+      "description": "LAN link status",
+      "zk507": "ok"
+    },
+    {
+      "name": "Remote",
+      "aliases": [
+        "Key"
+      ],
+      "section": "Remote control emulation (write-only)",
+      "set": "140",
+      "type": "enum",
+      "values": [
+        {
+          "label": "Power",
+          "aliases": [
+            "PowerOn"
+          ],
+          "set": 1,
+          "read": 1
+        },
+        {
+          "label": "PowerOff",
+          "set": 50,
+          "read": 50
+        },
+        {
+          "label": "Up",
+          "set": 10,
+          "read": 10
+        },
+        {
+          "label": "Left",
+          "set": 11,
+          "read": 11
+        },
+        {
+          "label": "Enter",
+          "set": 12,
+          "read": 12
+        },
+        {
+          "label": "Right",
+          "set": 13,
+          "read": 13
+        },
+        {
+          "label": "Down",
+          "set": 14,
+          "read": 14
+        },
+        {
+          "label": "VKeystoneUp",
+          "set": 15,
+          "read": 15
+        },
+        {
+          "label": "VKeystoneDown",
+          "set": 16,
+          "read": 16
+        },
+        {
+          "label": "VolumeDown",
+          "set": 17,
+          "read": 17
+        },
+        {
+          "label": "VolumeUp",
+          "set": 18,
+          "read": 18
+        },
+        {
+          "label": "Brightness",
+          "set": 19,
+          "read": 19
+        },
+        {
+          "label": "Menu",
+          "set": 20,
+          "read": 20
+        },
+        {
+          "label": "VGA",
+          "set": 23,
+          "read": 23
+        },
+        {
+          "label": "AVMute",
+          "set": 24,
+          "read": 24
+        },
+        {
+          "label": "Freeze",
+          "set": 30,
+          "read": 30
+        },
+        {
+          "label": "ZoomUp",
+          "set": 32,
+          "read": 32
+        },
+        {
+          "label": "ZoomDown",
+          "set": 33,
+          "read": 33
+        },
+        {
+          "label": "FocusUp",
+          "set": 34,
+          "read": 34
+        },
+        {
+          "label": "FocusDown",
+          "set": 35,
+          "read": 35
+        },
+        {
+          "label": "Mode",
+          "set": 36,
+          "read": 36
+        },
+        {
+          "label": "Format",
+          "set": 37,
+          "read": 37
+        },
+        {
+          "label": "Info",
+          "set": 40,
+          "read": 40
+        },
+        {
+          "label": "ReSync",
+          "aliases": [
+            "Auto"
+          ],
+          "set": 41,
+          "read": 41
+        },
+        {
+          "label": "HDMI1",
+          "set": 42,
+          "read": 42
+        },
+        {
+          "label": "HDMI2",
+          "set": 43,
+          "read": 43
+        },
+        {
+          "label": "Input",
+          "set": 46,
+          "read": 46
+        },
+        {
+          "label": "Source",
+          "set": 47,
+          "read": 47
+        },
+        {
+          "label": "Num1",
+          "set": 51,
+          "read": 51
+        },
+        {
+          "label": "Num2",
+          "set": 52,
+          "read": 52
+        },
+        {
+          "label": "Num3",
+          "set": 53,
+          "read": 53
+        },
+        {
+          "label": "Num4",
+          "set": 54,
+          "read": 54
+        },
+        {
+          "label": "Num5",
+          "set": 55,
+          "read": 55
+        },
+        {
+          "label": "Num6",
+          "set": 56,
+          "read": 56
+        },
+        {
+          "label": "Num7",
+          "set": 57,
+          "read": 57
+        },
+        {
+          "label": "Num8",
+          "set": 58,
+          "read": 58
+        },
+        {
+          "label": "Num9",
+          "set": 59,
+          "read": 59
+        },
+        {
+          "label": "Num0",
+          "set": 60,
+          "read": 60
+        },
+        {
+          "label": "Gamma",
+          "set": 61,
+          "read": 61
+        },
+        {
+          "label": "Contrast",
+          "set": 62,
+          "read": 62
+        },
+        {
+          "label": "PIP",
+          "set": 63,
+          "read": 63
+        },
+        {
+          "label": "LensLeft",
+          "set": 64,
+          "read": 64
+        },
+        {
+          "label": "LensRight",
+          "set": 65,
+          "read": 65
+        },
+        {
+          "label": "LensUp",
+          "set": 66,
+          "read": 66
+        },
+        {
+          "label": "LensDown",
+          "set": 67,
+          "read": 67
+        },
+        {
+          "label": "KeystoneLeft",
+          "aliases": [
+            "GeometricCorrection"
+          ],
+          "set": 68,
+          "read": 68
+        },
+        {
+          "label": "KeystoneRight",
+          "set": 69,
+          "read": 69
+        },
+        {
+          "label": "HotKey",
+          "aliases": [
+            "F1"
+          ],
+          "set": 70,
+          "read": 70
+        },
+        {
+          "label": "Pattern",
+          "aliases": [
+            "F2"
+          ],
+          "set": 71,
+          "read": 71
+        },
+        {
+          "label": "F3",
+          "aliases": [
+            "ExitAlt"
+          ],
+          "set": 72,
+          "read": 72
+        },
+        {
+          "label": "Exit",
+          "set": 74,
+          "read": 74
+        }
+      ],
+      "description": "Simulate a remote-control key press"
+    }
+  ]
+}
